@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TypeSerialization._internal;
 
@@ -111,8 +112,16 @@ public sealed class TypeDeserializer(IEnumerable<(string, Type)>? types = null)
         var parts = TypeParts(format, str);
         var typeName = parts.First();
 
-        if (parts.Count == 2 && typeName == nameof(Array))
-            return Array.CreateInstance(ParseWithNorm(format, parts.Last()), 0).GetType();
+        if (typeName == nameof(Array))
+        {
+            if (parts.Count == 2)
+                return Array.CreateInstance(ParseWithNorm(format, parts.Last()), 0).GetType();
+            
+            if (parts.Count == 3
+                && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var rank)
+                && rank > 0)
+                return ParseWithNorm(format, parts[2]).MakeArrayType(rank);
+        }
 
         Type? type = null;
 

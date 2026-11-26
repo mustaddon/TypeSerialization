@@ -31,6 +31,23 @@ public class TestSerializer
     }
 
     [Test]
+    public void ArraysPreserveRank()
+    {
+        var arrays = new[]
+        {
+            (Type: typeof(int[,]), UriSafe: "Array(2-Int32)", CodeLike: "Array<2,Int32>"),
+            (Type: typeof(int[,,]), UriSafe: "Array(3-Int32)", CodeLike: "Array<3,Int32>"),
+            (Type: typeof(int).MakeArrayType(1), UriSafe: "Array(1-Int32)", CodeLike: "Array<1,Int32>"),
+        };
+
+        foreach (var (type, uriSafe, codeLike) in arrays)
+        {
+            Assert.That(TypeSerializer.Serialize(type, Formats.UriSafe), Is.EqualTo(uriSafe));
+            Assert.That(TypeSerializer.Serialize(type, Formats.CodeLike), Is.EqualTo(codeLike));
+        }
+    }
+
+    [Test]
     public void Dictionary()
     {
         var result = TypeSerializer.Serialize(typeof(Dictionary<int,string>));

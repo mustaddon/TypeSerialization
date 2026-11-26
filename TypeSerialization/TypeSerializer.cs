@@ -15,10 +15,22 @@ public static class TypeSerializer
         nameGetter ??= Types.NameGetter;
 
         if (type.IsArray)
+        {
+            var serializationFormat = SerializationFormat.Values[(int)format];
+            var elementType = type.GetElementType()!;
+            var serializedElementType = Serialize(elementType, format, nameGetter);
+
+            // Keep the existing representation for vector arrays. Non-vector arrays
+            // need their rank because element type alone does not identify the array type.
+            var serializedArguments = type == elementType.MakeArrayType()
+                ? serializedElementType
+                : string.Join(serializationFormat.Sep.ToString(), type.GetArrayRank(), serializedElementType);
+
             return string.Format(
-                SerializationFormat.Values[(int)format].Format,
+                serializationFormat.Format,
                 nameGetter(typeof(Array)),
-                Serialize(type.GetElementType()!, format, nameGetter));
+                serializedArguments);
+        }
 
         if (!type.IsPublic && typeof(Type).IsAssignableFrom(type))
             return nameGetter(typeof(Type));

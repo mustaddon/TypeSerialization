@@ -29,6 +29,27 @@ public class TestDeserializer
     }
 
     [Test]
+    public void ArraysPreserveRankInAllFormats()
+    {
+        var arrays = new[]
+        {
+            typeof(int[,]),
+            typeof(int[,,]),
+            typeof(int).MakeArrayType(1),
+            typeof(string[]),
+            typeof(string[,,,]),
+        };
+
+        foreach (var format in Enum.GetValues(typeof(Formats)).Cast<Formats>())
+        foreach (var type in arrays)
+        {
+            var serialized = TypeSerializer.Serialize(type, format);
+            Assert.That(_deserializer.Deserialize(serialized), Is.EqualTo(type),
+                $"Failed to round-trip {type} using {format}: {serialized}");
+        }
+    }
+
+    [Test]
     public void Dictionary()
     {
         var result = _deserializer.Deserialize("Dictionary(Int32-String)");
